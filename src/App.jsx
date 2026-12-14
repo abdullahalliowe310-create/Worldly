@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -14,7 +13,9 @@ import {
   FaCompass,
   FaGlobe,
   FaTimes,
-  FaChevronDown
+  FaChevronDown,
+  FaSun,
+  FaMoon,
 } from "react-icons/fa";
 
 import "./App.css";
@@ -26,6 +27,17 @@ function App() {
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("All");
   const [selectedCountry, setSelectedCountry] = useState(null);
+
+  // DARK / LIGHT THEME
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("worldly-theme") || "light";
+  });
+
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    localStorage.setItem("worldly-theme", nextTheme);
+  };
 
   // FETCH COUNTRY DATA
   const fetchCountries = async () => {
@@ -54,14 +66,12 @@ function App() {
       );
 
       setCountries(sortedCountries);
-
     } catch (err) {
       console.error("Country API error:", err);
 
       setError(
         "We couldn't load the countries. Please check your internet connection and try again."
       );
-
     } finally {
       setLoading(false);
     }
@@ -77,9 +87,7 @@ function App() {
     const subregion = country.subregion || "";
 
     if (countryRegion === "Americas") {
-      if (
-        subregion.toLowerCase().includes("south")
-      ) {
+      if (subregion.toLowerCase().includes("south")) {
         return "South America";
       }
 
@@ -103,8 +111,7 @@ function App() {
         .includes(search.toLowerCase());
 
       const matchesRegion =
-        region === "All" ||
-        getContinent(country) === region;
+        region === "All" || getContinent(country) === region;
 
       return matchesSearch && matchesRegion;
     });
@@ -126,7 +133,7 @@ function App() {
     "North America",
     "South America",
     "Oceania",
-    "Antarctica"
+    "Antarctica",
   ];
 
   // FORMAT NUMBERS
@@ -176,9 +183,7 @@ function App() {
 
     return country.borders
       .map((code) =>
-        countries.find(
-          (item) => item.alpha3Code === code
-        )
+        countries.find((item) => item.alpha3Code === code)
       )
       .filter(Boolean);
   };
@@ -191,7 +196,7 @@ function App() {
 
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: "smooth",
     });
   };
 
@@ -201,26 +206,19 @@ function App() {
 
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: "smooth",
     });
   };
 
   // FLAG URL
   const getFlag = (country) => {
-    return (
-      country.flags?.svg ||
-      country.flags?.png ||
-      ""
-    );
+    return country.flags?.svg || country.flags?.png || "";
   };
 
   return (
-    <div className="app">
-
+    <div className="app" data-theme={theme}>
       {/* NAVIGATION */}
-
       <nav className="navbar">
-
         <div
           className="brand"
           onClick={showAllCountries}
@@ -250,20 +248,29 @@ function App() {
 
         <div className="nav-right">
           <span className="online-dot"></span>
-          World directory
-        </div>
+          <span className="directory-label">World directory</span>
 
+          <button
+            className="theme-toggle"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${
+              theme === "dark" ? "light" : "dark"
+            } mode`}
+            title={`Switch to ${
+              theme === "dark" ? "light" : "dark"
+            } mode`}
+          >
+            {theme === "dark" ? <FaSun /> : <FaMoon />}
+          </button>
+        </div>
       </nav>
 
       <main>
-
         {/* HERO SECTION */}
-
         {!selectedCountry && (
           <section className="hero">
-
             <div className="hero-content">
-
               <span className="hero-tag">
                 <FaCompass /> EXPLORE THE WORLD
               </span>
@@ -281,7 +288,6 @@ function App() {
               </p>
 
               <div className="hero-search">
-
                 <FaSearch />
 
                 <input
@@ -293,26 +299,31 @@ function App() {
 
                 <button
                   onClick={() =>
-                    document.getElementById("countries")?.scrollIntoView({
-                      behavior: "smooth"
-                    })
+                    document
+                      .getElementById("countries")
+                      ?.scrollIntoView({ behavior: "smooth" })
                   }
                 >
                   Explore <FaArrowRight />
                 </button>
-
               </div>
 
               <div className="hero-features">
-                <span><FaGlobe /> Global directory</span>
-                <span><FaCompass /> Discover regions</span>
-                <span><FaUsers /> World facts</span>
-              </div>
+                <span>
+                  <FaGlobe /> Global directory
+                </span>
 
+                <span>
+                  <FaCompass /> Discover regions
+                </span>
+
+                <span>
+                  <FaUsers /> World facts
+                </span>
+              </div>
             </div>
 
             <div className="hero-visual">
-
               <div className="globe-circle">
                 <FaGlobe />
               </div>
@@ -340,17 +351,13 @@ function App() {
                   <small>Country facts</small>
                 </div>
               </div>
-
             </div>
-
           </section>
         )}
 
         {/* STATISTICS */}
-
         {!selectedCountry && (
           <section className="stats-section">
-
             <div className="stat-card">
               <div className="stat-icon purple">
                 <FaGlobe />
@@ -399,16 +406,12 @@ function App() {
                 <p>Discover the world</p>
               </div>
             </div>
-
           </section>
         )}
 
         {/* COUNTRY DETAILS */}
-
         {selectedCountry ? (
-
           <section className="details-page">
-
             <button
               className="back-button"
               onClick={() => setSelectedCountry(null)}
@@ -417,7 +420,6 @@ function App() {
             </button>
 
             <div className="details-heading">
-
               <span className="small-label">
                 COUNTRY PROFILE
               </span>
@@ -427,13 +429,10 @@ function App() {
               <p>
                 {selectedCountry.nativeName || selectedCountry.name}
               </p>
-
             </div>
 
             <div className="details-main">
-
               <div className="details-flag">
-
                 {getFlag(selectedCountry) && (
                   <img
                     src={getFlag(selectedCountry)}
@@ -444,19 +443,15 @@ function App() {
                 <span>
                   {selectedCountry.flag || "Country flag"}
                 </span>
-
               </div>
 
               <div className="details-overview">
-
                 <span className="region-badge">
                   <FaMapMarkerAlt />
                   {getContinent(selectedCountry)}
                 </span>
 
-                <h2>
-                  Discover {selectedCountry.name}
-                </h2>
+                <h2>Discover {selectedCountry.name}</h2>
 
                 <p>
                   Explore the essential facts and information
@@ -465,7 +460,6 @@ function App() {
                 </p>
 
                 <div className="overview-info">
-
                   <div>
                     <span>Capital</span>
                     <strong>{getCapital(selectedCountry)}</strong>
@@ -489,7 +483,6 @@ function App() {
                       {selectedCountry.alpha3Code || "Not available"}
                     </strong>
                   </div>
-
                 </div>
 
                 {selectedCountry.maps?.googleMaps && (
@@ -502,17 +495,12 @@ function App() {
                     <FaMapMarkerAlt /> View on Google Maps
                   </a>
                 )}
-
               </div>
-
             </div>
 
             {/* DETAIL STATISTICS */}
-
             <div className="detail-stats">
-
               <div className="detail-stat">
-
                 <div className="detail-stat-icon purple">
                   <FaUsers />
                 </div>
@@ -522,11 +510,9 @@ function App() {
                 <h3>
                   {formatNumber(selectedCountry.population)}
                 </h3>
-
               </div>
 
               <div className="detail-stat">
-
                 <div className="detail-stat-icon orange">
                   <FaRulerCombined />
                 </div>
@@ -538,11 +524,9 @@ function App() {
                     ? `${formatNumber(selectedCountry.area)} km²`
                     : "Not available"}
                 </h3>
-
               </div>
 
               <div className="detail-stat">
-
                 <div className="detail-stat-icon green">
                   <FaLanguage />
                 </div>
@@ -552,11 +536,9 @@ function App() {
                 <h3>
                   {selectedCountry.languages?.length || 0}
                 </h3>
-
               </div>
 
               <div className="detail-stat">
-
                 <div className="detail-stat-icon blue">
                   <FaCoins />
                 </div>
@@ -566,39 +548,30 @@ function App() {
                 <h3>
                   {selectedCountry.currencies?.length || 0}
                 </h3>
-
               </div>
-
             </div>
 
             {/* COUNTRY INFORMATION */}
-
             <div className="information-grid">
-
               <div className="information-card">
-
                 <div className="information-title">
                   <FaCoins />
                   <h3>Currency</h3>
                 </div>
 
                 <p>{getCurrencies(selectedCountry)}</p>
-
               </div>
 
               <div className="information-card">
-
                 <div className="information-title">
                   <FaLanguage />
                   <h3>Languages</h3>
                 </div>
 
                 <p>{getLanguages(selectedCountry)}</p>
-
               </div>
 
               <div className="information-card">
-
                 <div className="information-title">
                   <FaMapMarkerAlt />
                   <h3>Geography</h3>
@@ -609,17 +582,12 @@ function App() {
                     selectedCountry.region ||
                     "Not available"}
                 </p>
-
               </div>
-
             </div>
 
             {/* NEIGHBOURING COUNTRIES */}
-
             <section className="neighbours-section">
-
               <div className="section-heading">
-
                 <div>
                   <span className="small-label">
                     NEARBY COUNTRIES
@@ -627,21 +595,16 @@ function App() {
 
                   <h2>Neighbouring countries</h2>
                 </div>
-
               </div>
 
               <div className="neighbours-grid">
-
                 {getNeighbours(selectedCountry).length > 0 ? (
-
                   getNeighbours(selectedCountry).map((country) => (
-
                     <button
                       className="neighbour-card"
                       key={country.alpha3Code}
                       onClick={() => openCountry(country)}
                     >
-
                       {getFlag(country) && (
                         <img
                           src={getFlag(country)}
@@ -652,35 +615,21 @@ function App() {
                       <strong>{country.name}</strong>
 
                       <FaArrowRight />
-
                     </button>
-
                   ))
-
                 ) : (
-
                   <p className="no-neighbours">
                     No neighbouring countries listed.
                   </p>
-
                 )}
-
               </div>
-
             </section>
-
           </section>
-
         ) : (
-
           /* COUNTRY DIRECTORY */
-
           <section className="countries-section" id="countries">
-
             <div className="section-heading">
-
               <div>
-
                 <span className="small-label">
                   THE WORLD DIRECTORY
                 </span>
@@ -688,10 +637,8 @@ function App() {
                 <h2>Explore countries</h2>
 
                 <p>
-                  Find a country and discover what makes
-                  it unique.
+                  Find a country and discover what makes it unique.
                 </p>
-
               </div>
 
               <button
@@ -700,15 +647,11 @@ function App() {
               >
                 <FaGlobe /> View all countries
               </button>
-
             </div>
 
             {/* SEARCH AND FILTER */}
-
             <div className="filter-bar">
-
               <div className="filter-search">
-
                 <FaSearch />
 
                 <input
@@ -723,40 +666,30 @@ function App() {
                     <FaTimes />
                   </button>
                 )}
-
               </div>
 
               <div className="region-filter">
-
                 <FaGlobeAfrica />
 
                 <select
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
                 >
-
                   {regions.map((item) => (
-
                     <option key={item} value={item}>
                       {item === "All"
                         ? "All continents"
                         : item}
                     </option>
-
                   ))}
-
                 </select>
 
                 <FaChevronDown className="filter-chevron" />
-
               </div>
-
             </div>
 
             {/* RESULTS */}
-
             <div className="results-info">
-
               <p>
                 Showing <strong>{filteredCountries.length}</strong> countries
               </p>
@@ -764,29 +697,22 @@ function App() {
               <span>
                 {region === "All" ? "Worldwide" : region}
               </span>
-
             </div>
 
             {/* LOADING */}
-
             {loading && (
               <div className="loading-state">
-
                 <div className="spinner"></div>
 
                 <h3>Exploring the world...</h3>
 
                 <p>Loading country information.</p>
-
               </div>
             )}
 
             {/* ERROR */}
-
             {error && (
-
               <div className="error-state">
-
                 <h3>Something went wrong</h3>
 
                 <p>{error}</p>
@@ -794,19 +720,14 @@ function App() {
                 <button onClick={fetchCountries}>
                   Try again
                 </button>
-
               </div>
-
             )}
 
             {/* EMPTY RESULTS */}
-
             {!loading &&
               !error &&
               filteredCountries.length === 0 && (
-
                 <div className="empty-state">
-
                   <FaSearch />
 
                   <h3>No countries found</h3>
@@ -818,19 +739,13 @@ function App() {
                   <button onClick={showAllCountries}>
                     Show all countries
                   </button>
-
                 </div>
-
               )}
 
             {/* COUNTRY CARDS */}
-
             {!loading && !error && filteredCountries.length > 0 && (
-
               <div className="countries-grid">
-
                 {filteredCountries.map((country) => (
-
                   <article
                     className="country-card"
                     key={country.alpha3Code}
@@ -844,33 +759,25 @@ function App() {
                     role="button"
                     tabIndex={0}
                   >
-
                     <div className="country-flag">
-
                       {getFlag(country) ? (
-
                         <img
                           src={getFlag(country)}
                           alt={`${country.name} flag`}
                           loading="lazy"
                         />
-
                       ) : (
-
                         <span className="flag-fallback">
                           {country.flag || "🌍"}
                         </span>
-
                       )}
 
                       <span className="country-region">
                         {country.region || "Other"}
                       </span>
-
                     </div>
 
                     <div className="country-content">
-
                       <span className="country-code">
                         {country.alpha3Code || ""}
                       </span>
@@ -878,7 +785,6 @@ function App() {
                       <h3>{country.name}</h3>
 
                       <div className="country-meta">
-
                         <p>
                           <FaMapMarkerAlt />
                           <span>Capital</span>
@@ -898,41 +804,27 @@ function App() {
                             {formatNumber(country.population)}
                           </strong>
                         </p>
-
                       </div>
 
                       <div className="card-footer">
-
                         <span>Explore country</span>
-
                         <FaArrowRight />
-
                       </div>
-
                     </div>
-
                   </article>
-
                 ))}
-
               </div>
-
             )}
-
           </section>
-
         )}
 
         {/* ABOUT */}
-
         <section className="about-section" id="about">
-
           <div className="about-icon">
             <FaGlobe />
           </div>
 
           <div>
-
             <span className="small-label">
               ABOUT WORLDLY
             </span>
@@ -945,19 +837,13 @@ function App() {
               countries simple, interesting and accessible.
               Country information is provided by countries.dev.
             </p>
-
           </div>
-
         </section>
-
       </main>
 
       {/* FOOTER */}
-
       <footer className="footer">
-
         <div className="brand footer-brand">
-
           <div className="brand-icon">
             <FaGlobeAfrica />
           </div>
@@ -966,17 +852,21 @@ function App() {
             <h2>Worldly</h2>
             <span>COUNTRY EXPLORER</span>
           </div>
-
         </div>
 
-        <p>
-          Explore the world, one country at a time.
-        </p>
+        <p>Explore the world, one country at a time.</p>
+
+        <a
+          className="developer-credit"
+          href="https://github.com/abdullahalliowe310-create"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Built by Abdullah Alliowe <FaArrowRight />
+        </a>
 
         <span>© 2026 Worldly. Built with React.</span>
-
       </footer>
-
     </div>
   );
 }
